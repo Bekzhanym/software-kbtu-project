@@ -39,7 +39,12 @@
     var text = (raw === null || raw === undefined) ? '' : String(raw).trim();
     if (!/^-?\d+$/.test(text)) return error('INVALID_DURATION', msg); // rejects '', 'abc', '1.5', '1e2', HTML
     var n = Number(text);
-    if (n < MIN_DURATION || n > MAX_DURATION) return error('INVALID_DURATION', msg);
+    if (n < MIN_DURATION) return error('INVALID_DURATION', msg);
+    if (n > MAX_DURATION) {
+      // Issue #1: say what the limit is and what the user entered (n is a validated integer, safe to echo).
+      return error('INVALID_DURATION', 'A booking can last at most ' + MAX_DURATION + ' minutes. ' +
+        'You entered ' + n + ' minutes — please reduce the duration.');
+    }
     return { ok: true, value: n };
   }
 
