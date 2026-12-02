@@ -1,16 +1,75 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Student Event Organizer Web App</title>
-    <meta property="og:image" content="https://bolt.new/static/og_default.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Smart Campus — Room Availability Checker (PW12, code-based)</title>
+  <style>
+    :root { --fg:#1d2330; --muted:#5b6475; --line:#d9dde5; --ok:#0f7b3f; --no:#b42318; --err:#9a6700; --bg:#f6f7f9; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--fg); background:var(--bg); }
+    main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { font-size: 1.5rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin: 0 0 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    label { display:block; font-weight:600; margin: 12px 0 4px; }
+    input[type=datetime-local], input[type=text] { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+    .switch { display:flex; align-items:center; gap:8px; margin-top:14px; font-weight:600; }
+    button { margin-top:16px; width:100%; padding:11px; border:0; border-radius:6px; background:#2453d4; color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+    button:hover { background:#1b42ad; }
+    .result { margin-top:16px; padding:12px; border-radius:6px; border:1px solid var(--line); min-height:48px; word-break: break-word; }
+    .result.ok  { border-color:var(--ok);  background:#ecf8f1; } .result.ok strong  { color:var(--ok); }
+    .result.no  { border-color:var(--no);  background:#fdeceb; } .result.no strong  { color:var(--no); }
+    .result.err { border-color:var(--err); background:#fff6dc; } .result.err strong { color:var(--err); }
+    table { width:100%; border-collapse:collapse; font-size:.93rem; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; }
+    td:first-child, th:first-child { white-space: nowrap; }
+    .note { color:var(--muted); font-size:.85rem; margin-top:10px; }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+      table, thead, tbody, tr, td, th { font-size:.85rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Smart Campus — Room Availability Checker</h1>
+  <p class="sub">Room B-204 (fictional) · code-based version · PW12</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Check a time slot</h2>
+      <form id="check-form" novalidate>
+        <label for="start">Start time</label>
+        <input id="start" type="datetime-local" step="60">
+
+        <label for="duration">Duration (minutes)</label>
+        <input id="duration" type="text" inputmode="numeric" autocomplete="off" placeholder="1–120">
+
+        <label class="switch"><input id="blocked" type="checkbox"> Room is blocked (room status)</label>
+
+        <button type="submit" id="check-btn">Check availability</button>
+      </form>
+      <div id="result" class="result" role="status" aria-live="polite">No check yet.</div>
+    </section>
+
+    <section class="card">
+      <h2>Existing bookings (read-only)</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Start</th><th>End</th><th>Title</th></tr></thead>
+        <tbody id="bookings-body"></tbody>
+      </table>
+      <p class="note">All data is fictional. Bookings are frozen and never change after a check (AC5).</p>
+    </section>
+  </div>
+</main>
+<script src="src/bookings.js"></script>
+<script src="src/validation.js"></script>
+<script src="src/availability.js"></script>
+<script src="src/ui.js"></script>
+</body>
 </html>
