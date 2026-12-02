@@ -52,7 +52,8 @@ Contract date: **2026-11-25** (all times are local time, Asia/Almaty, UTC+05:00)
 |---|---|---|---|
 | `INVALID_START` | null | start empty, wrong format, or impossible date (e.g. 2026-02-30) | "Please enter a valid start date and time." |
 | `START_NOT_FUTURE` | null | start ≤ now | "Start time must be in the future." |
-| `INVALID_DURATION` | null | duration empty, non-numeric, decimal, ≤ 0 or > 120 | "Duration must be a whole number of minutes from 1 to 120." |
+| `INVALID_DURATION` | null | duration empty, non-numeric, decimal or ≤ 0 | "Duration must be a whole number of minutes from 1 to 120." |
+| `INVALID_DURATION` | null | duration is a whole number > 120 (Issue #1) | "A booking can last at most 120 minutes. You entered 121 minutes — please reduce the duration." |
 | `ROOM_BLOCKED` | false | blocked = true | "Room B-204 is blocked and cannot be booked." |
 | `OVERLAP` | false | interval overlaps a booking | "Overlaps booking BK-1 (2026-12-09 10:00–11:30)." |
 | `AVAILABLE` | true | none of the above | "Room B-204 is available from … to …." |
