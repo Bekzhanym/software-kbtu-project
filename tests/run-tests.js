@@ -83,6 +83,30 @@ test('U19', 'frozen bookings cannot be mutated', () => {
   assert.strictEqual(BOOKINGS[0].start, '2026-12-09T10:00');
 });
 
+console.log('\n--- Regression tests: duration limit (Issue #2) ---');
+const OLD_DURATION_MSG = 'Duration must be a whole number of minutes from 1 to 120.';
+test('R1', 'duration 0 -> error with the general 1..120 message', () => {
+  const r = expect({ ...base, durationMin: '0' }, null, 'INVALID_DURATION');
+  assert.strictEqual(r.message, OLD_DURATION_MSG);
+});
+test('R2', 'duration 120 (limit) -> Available', () => expect({ ...base, durationMin: '120' }, true, 'AVAILABLE'));
+test('R3', 'duration 121 -> error naming the 120 limit and the entered value', () => {
+  const r = expect({ ...base, durationMin: '121' }, null, 'INVALID_DURATION');
+  assert.strictEqual(r.message, 'A booking can last at most 120 minutes. You entered 121 minutes — please reduce the duration.');
+});
+test('R4', 'overlap with an existing booking (BK-2) -> Unavailable', () => {
+  const r = expect({ ...base, start: '2026-12-10T14:30', durationMin: '60' }, false, 'OVERLAP');
+  assert.ok(r.message.includes('BK-2'), 'message should name BK-2');
+});
+test('R5', 'blocked room -> Unavailable', () => expect({ ...base, durationMin: '120', blocked: true }, false, 'ROOM_BLOCKED'));
+test('R6', 'adjacent intervals 09:00–10:00 (BK-3) and 10:00–11:00 -> Available', () =>
+  expect({ ...base, start: '2026-12-14T10:00', durationMin: '60' }, true, 'AVAILABLE'));
+test('R7', 'start time in the past -> error', () => expect({ ...base, start: '2026-11-24T10:00', durationMin: '60' }, null, 'START_NOT_FUTURE'));
+test('R8', 'existing bookings unchanged after all checks', () => {
+  assert.strictEqual(JSON.stringify(BOOKINGS), SNAPSHOT);
+  assert.strictEqual(BOOKINGS.length, 3);
+});
+
 console.log(`\nShared tests: ${sharedPassed}/8 passed`);
 console.log(`All tests:    ${passed}/${passed + failed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
